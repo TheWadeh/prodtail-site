@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>prodtail — Turn Vibe Coding into Production Quality</title>
+  <meta name="description" content="A CLI tool to inject and enforce minimalism, production hardening, and design consistency rules across AI coding agents. Inspired by Ponytail and Open Design.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2225%22 fill=%22%234f8cff%22/><text y=%2270%22 x=%2222%22 font-size=%2260%22 font-weight=%22800%22 fill=%22white%22 font-family=%22sans-serif%22>p</text></svg>">
+  
+  <!-- Typography from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <style>
+    /* CSS Custom Variables representing the Glassmorphism theme tokens */
+    :root {
+      --bg: #eef6ff;
+      --surface: rgba(255, 255, 255, 0.65);
+      --surface-warm: rgba(238, 246, 255, 0.62);
+      --fg: #102033;
+      --fg-muted: #34465f;
+      --muted: #60708a;
+      --border: rgba(255, 255, 255, 0.64);
+      --border-soft: rgba(255, 255, 255, 0.38);
+      --accent: #4f8cff;
+      --accent-hover: #2F6FEB;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      
+      --font-sans: 'Inter', -apple-system, system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      
+      --radius-sm: 12px;
+      --radius-md: 20px;
+      --radius-lg: 32px;
+      
+      --elev-raised: 0 24px 80px rgba(79, 140, 255, 0.12);
+      --blur-strength: 20px;
+    }
+
+    /* Resets & Base styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at 15% 10%, rgba(79, 140, 255, 0.22), transparent 45%), 
+                  radial-gradient(circle at 85% 70%, rgba(168, 85, 247, 0.16), transparent 45%), 
+                  var(--bg);
+      background-attachment: fixed;
+      color: var(--fg);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Glass Panel Component base styling */
+    .glass-panel {
+      background: var(--surface);
+      backdrop-filter: blur(var(--blur-strength));
+      -webkit-backdrop-filter: blur(var(--blur-strength));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--elev-raised);
+    }
+
+    /* Header & Navigation */
+    /* Floating Glass Header & Navigation */
+    header {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: var(--container-max);
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      box-shadow: 0 12px 40px rgba(79, 140, 255, 0.08);
+      padding: 10px 24px;
+    }
+
+    .nav-wrapper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--fg);
+      text-decoration: none;
+      letter-spacing: -0.025em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-link {
+      color: var(--fg-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--accent);
+      background-color: rgba(255, 255, 255, 0.6);
+    }
+
+    .nav-btn-github {
+      background: var(--fg);
+      color: #FFFFFF !important;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-left: 8px;
+    }
+
+    .nav-btn-github:hover {
+      background: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 120px 0 60px 0;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .hero-content {
+      max-width: 600px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    h1 {
+      font-size: 44px;
+      line-height: 1.1;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 24px;
+      color: var(--fg);
+    }
+
+    .hero-subtitle {
+      font-size: 18px;
+      color: var(--fg-muted);
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .hero-benefits {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+
+    .benefit-tag {
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .installation-box {
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.4);
+      border: 1px solid var(--border-soft);
+      max-width: 520px;
+      margin-bottom: 24px;
+    }
+
+    .installation-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 32px;
+      max-width: 520px;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(79, 140, 255, 0.1);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(79, 140, 255, 0.2);
+    }
+
+    .step-item p {
+      font-size: 13px;
+      color: var(--fg-muted);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .step-item p code {
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid var(--border-soft);
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+    }
+
+    .install-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: block;
+      letter-spacing: 0.05em;
+    }
+
+    .copy-section {
+      background-color: rgba(16, 32, 51, 0.95);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 12px rgba(16, 32, 51, 0.05);
+    }
+
+    .copy-text {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: nowrap;
+      margin-right: 12px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .copy-text::-webkit-scrollbar {
+      display: none;
+    }
+
+    .prompt-symbol {
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      margin-right: 8px;
+      user-select: none;
+    }
+
+    .code-keyword { color: #f472b6; font-weight: 600; }
+    .code-string { color: #34d399; }
+    .code-op { color: #818cf8; }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 42px;
+      padding: 0 20px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.18s var(--ease-standard);
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface);
+      color: var(--fg);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Terminal Mockup */
+    .terminal {
+      background-color: rgba(16, 32, 51, 0.95);
+      color: #e2e8f0;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(16, 32, 51, 0.15);
+    }
+
+    .terminal-header {
+      background-color: rgba(24, 38, 59, 0.9);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .terminal-dots {
+      display: flex;
+      gap: 6px;
+      margin-right: 16px;
+    }
+
+    .terminal-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .dot-red { background-color: #ef4444; }
+    .dot-yellow { background-color: #f59e0b; }
+    .dot-green { background-color: #10b981; }
+
+    .terminal-title {
+      color: #94a3b8;
+      font-size: 11px;
+    }
+
+    .terminal-body {
+      padding: 16px;
+      overflow-x: auto;
+    }
+
+    .term-line {
+      margin-bottom: 8px;
+    }
+
+    .term-prompt {
+      color: var(--accent);
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .term-muted { color: #64748b; }
+
+    .term-card {
+      margin-top: 12px;
+      background: rgba(24, 38, 59, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .term-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+
+    .term-card-title {
+      font-weight: 700;
+      color: #94a3b8;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+    }
+
+    .term-score-badge {
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid rgba(74, 222, 128, 0.3);
+    }
+
+    .term-stats {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+      font-size: 11px;
+    }
+
+    .term-stat span {
+      color: #64748b;
+    }
+
+    .term-badge-success {
+      color: #4ade80;
+      font-weight: 700;
+    }
+
+    .term-section {
+      margin-bottom: 16px;
+    }
+
+    .term-section-header {
+      color: #38bdf8;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-bottom: 6px;
+    }
+
+    .term-desc {
+      color: #94a3b8;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .term-risks {
+      display: flex;
+      gap: 12px;
+      font-size: 11px;
+    }
+
+    .term-risk-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .term-dot-indicator {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .term-dot-indicator.dot-red { background-color: #f87171; }
+    .term-dot-indicator.dot-yellow { background-color: #facc15; }
+    .term-dot-indicator.dot-blue { background-color: #38bdf8; }
+
+    .term-warning-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .term-warning-entry {
+      display: flex;
+      gap: 10px;
+      background: rgba(250, 204, 21, 0.03);
+      border: 1px solid rgba(250, 204, 21, 0.08);
+      border-radius: 6px;
+      padding: 8px 12px;
+    }
+
+    .term-badge-warning {
+      background: rgba(250, 204, 21, 0.12);
+      color: #facc15;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      align-self: flex-start;
+      border: 1px solid rgba(250, 204, 21, 0.18);
+    }
+
+    .term-warning-details {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 11px;
+    }
+
+    .term-warning-file {
+      color: #e2e8f0;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .term-warning-desc {
+      color: #94a3b8;
+    }
+
+    .term-warning-desc code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #f472b6;
+    }
+
+    .term-warning-rec {
+      color: #64748b;
+      font-size: 10px;
+    }
+
+    .term-footer-block {
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+
+    .term-success-text {
+      color: #4ade80;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Comparison Section */
+    .comparison-section {
+      padding: 100px 0;
+      border-top: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .section-title {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .section-subtitle {
+      font-size: 16px;
+      color: var(--muted);
+      margin-bottom: 48px;
+      max-width: 640px;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 32px;
+    }
+
+    .comparison-card {
+      border-radius: var(--radius-md);
+      padding: 32px;
+      background: var(--surface);
+      backdrop-filter: blur(var(--blur-strength));
+      -webkit-backdrop-filter: blur(var(--blur-strength));
+      border: 1px solid var(--border);
+    }
+
+    .problem-card {
+      border-left: 4px solid var(--danger);
+    }
+
+    .solution-card {
+      border-left: 4px solid var(--success);
+    }
+
+    .comparison-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .comparison-list {
+      list-style: none;
+    }
+
+    .comparison-list li {
+      font-size: 14px;
+      margin-bottom: 12px;
+      padding-left: 24px;
+      position: relative;
+    }
+
+    .problem-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 5px;
+      width: 12px;
+      height: 12px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ef4444' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='18' y1='6' x2='6' y2='18'%3E%3C/line%3E%3Cline x1='6' y1='6' x2='18' y2='18'%3E%3C/line%3E%3C/svg%3E");
+      background-size: contain;
+      background-repeat: no-repeat;
+    }
+
+    .solution-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 5px;
+      width: 12px;
+      height: 12px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322c55e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+      background-size: contain;
+      background-repeat: no-repeat;
+    }
+
+    /* Features Grid */
+    .features-section {
+      padding: 100px 0;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      padding: 32px;
+      transition: all 0.2s var(--ease-standard);
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .card-icon-container {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      background: rgba(79, 140, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      color: var(--accent);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: -0.012em;
+    }
+
+    .card-desc {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* Simulation Section */
+    .sim-section {
+      margin-bottom: 100px;
+    }
+
+    /* Table styles */
+    .sim-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+
+    .sim-table th, .sim-table td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .sim-table th {
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .sim-table td code {
+      font-family: var(--font-mono);
+      background-color: rgba(79, 140, 255, 0.06);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      letter-spacing: 0.02em;
+    }
+    
+    .badge-safe {
+      background-color: rgba(34, 197, 94, 0.12);
+      color: var(--success);
+    }
+    .badge-warn {
+      background-color: rgba(245, 158, 11, 0.12);
+      color: var(--warn);
+    }
+    .badge-danger {
+      background-color: rgba(239, 68, 68, 0.12);
+      color: var(--danger);
+    }
+
+    /* Lineage & Inspirations */
+    .lineage-section {
+      padding: 100px 0;
+      border-top: 1px solid var(--border-soft);
+    }
+    
+    .lineage-header {
+      margin-bottom: 48px;
+    }
+
+    .lineage-container {
+      background: var(--surface);
+      backdrop-filter: blur(var(--blur-strength));
+      -webkit-backdrop-filter: blur(var(--blur-strength));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--elev-raised);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .lineage-column {
+      padding: 40px;
+      border-right: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      transition: background-color 0.25s ease;
+    }
+
+    .lineage-column:last-child {
+      border-right: none;
+    }
+
+    .lineage-column:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .lineage-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-bottom: 24px;
+      padding: 2px 8px;
+      background: rgba(79, 140, 255, 0.08);
+      border-radius: 4px;
+    }
+
+    .lineage-icon-wrapper {
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .lineage-icon-wrapper svg {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+
+    .lineage-column h4 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: -0.015em;
+      color: var(--fg);
+    }
+
+    .lineage-column p {
+      color: var(--fg-muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    @media (max-width: 860px) {
+      .lineage-container {
+        grid-template-columns: 1fr;
+      }
+      .lineage-column {
+        border-right: none;
+        border-bottom: 1px solid var(--border-soft);
+      }
+      .lineage-column:last-child {
+        border-bottom: none;
+      }
+    }
+
+    /* Footer */
+    footer {
+      padding: 48px 0;
+      color: var(--muted);
+      font-size: 14px;
+      border-top: 1px solid var(--border-soft);
+      background-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .footer-wrapper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      margin-left: 16px;
+      font-weight: 600;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    /* Responsive styling */
+    @media (max-width: 1023px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+    }
+    @media (max-width: 639px) {
+      h1 {
+        font-size: 32px;
+      }
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+      .sim-table th:nth-child(3), .sim-table td:nth-child(3) {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header Navigation -->
+  <header>
+    <div class="container nav-wrapper">
+      <a href="#" class="logo"><span class="logo-mark">p</span>prod<span>tail</span></a>
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="#vibe-problem" class="nav-link">The Vibe Problem</a>
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#lineage" class="nav-link">Lineage</a>
+        <a href="https://github.com/TheWadeh/prodtail" target="_blank" class="nav-btn-github">
+          <svg style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-content">
+        <span class="eyebrow">Production Hardening for AI Agents</span>
+        <h1>Injecting order and security into vibe-coded projects</h1>
+        <p class="hero-subtitle">
+          With prodtail, it is <strong>fewer tokens</strong>, <strong>fewer lines of refactored code</strong>, <strong>better design</strong>, and <strong>better security</strong> for vibe-coded apps. An all-in-one developer suite to audit build readiness, strip AI-generated formatting artifacts (like triple-dashes), and stop destructive file operations across Cursor, Claude Code, Cline, Roo, Windsurf, and Antigravity.
+        </p>
+
+        <div class="hero-benefits">
+          <span class="benefit-tag">All-in-one suite</span>
+          <span class="benefit-tag">Fewer Tokens</span>
+          <span class="benefit-tag">Fewer Lines</span>
+          <span class="benefit-tag">Better Design</span>
+          <span class="benefit-tag">Better Security</span>
+          <span class="benefit-tag">AI Polish</span>
+        </div>
+
+        <!-- Command Copier (Local linking instructions) -->
+        <div class="installation-box">
+          <span class="install-label">Link Locally from GitHub</span>
+          <div class="copy-section">
+            <div style="display: flex; align-items: center; overflow: hidden; margin-right: 12px; flex: 1;">
+              <span class="prompt-symbol">$</span>
+              <div class="copy-text">
+                <span class="code-keyword">git</span> clone <span class="code-string">https://github.com/TheWadeh/prodtail.git</span> <span class="code-op">&&</span> <span class="code-keyword">cd</span> prodtail <span class="code-op">&&</span> <span class="code-keyword">npm</span> link
+              </div>
+            </div>
+            <button class="copy-btn" id="copyBtn" aria-label="Copy installation command">
+              <svg id="copyIcon" style="width: 15px; height: 15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <svg id="checkIcon" style="width: 15px; height: 15px; display: none;" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Installation & Usage Steps -->
+        <div class="installation-steps">
+          <div class="step-item">
+            <span class="step-num">1</span>
+            <p>Copy the command box above and run it in your terminal to clone and link <code>prodtail</code> globally.</p>
+          </div>
+          <div class="step-item">
+            <span class="step-num">2</span>
+            <p>Navigate to your project folder where you want to audit or configure rules.</p>
+          </div>
+          <div class="step-item">
+            <span class="step-num">3</span>
+            <p>Run <code>prodtail init</code> to set up agent rules, or type <code>prodtail audit</code> to audit the code.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Visual: Terminal Mockup -->
+      <div class="terminal">
+        <div class="terminal-header">
+          <div class="terminal-dots">
+            <span class="terminal-dot dot-red"></span>
+            <span class="terminal-dot dot-yellow"></span>
+            <span class="terminal-dot dot-green"></span>
+          </div>
+          <span class="terminal-title">bash — prodtail audit</span>
+        </div>
+        <div class="terminal-body">
+          <div class="term-line"><span class="term-prompt">$</span> prodtail audit</div>
+          <div class="term-line term-muted">Running deeper Production Readiness Audit...</div>
+          
+          <div class="term-card">
+            <div class="term-card-header">
+              <span class="term-card-title">PRODTAIL AUDIT REPORT</span>
+              <span class="term-score-badge">94 / 100 Score</span>
+            </div>
+            
+            <div class="term-stats">
+              <div class="term-stat"><span>Files:</span> 12</div>
+              <div class="term-stat"><span>Findings:</span> 3</div>
+              <div class="term-stat"><span>Status:</span> <span class="term-badge-success">Ready</span></div>
+            </div>
+
+            <div class="term-section">
+              <div class="term-section-header">1. Executive Summary</div>
+              <p class="term-desc">Codebase is healthy. Fix warnings below to satisfy prodtail production standards.</p>
+            </div>
+
+            <div class="term-section">
+              <div class="term-section-header">2. Risk Summary</div>
+              <div class="term-risks">
+                <span class="term-risk-item"><span class="term-dot-indicator dot-red"></span> Critical: 0</span>
+                <span class="term-risk-item"><span class="term-dot-indicator dot-yellow"></span> Warning: 2</span>
+                <span class="term-risk-item"><span class="term-dot-indicator dot-blue"></span> Info: 1</span>
+              </div>
+            </div>
+
+            <div class="term-section">
+              <div class="term-section-header">3. Detailed Warnings</div>
+              <div class="term-warning-list">
+                <div class="term-warning-entry">
+                  <span class="term-badge-warning">Performance</span>
+                  <div class="term-warning-details">
+                    <span class="term-warning-file">src/components/Card.tsx:14</span>
+                    <p class="term-warning-desc">Hardcoded hex color detected: <code>"#F3F4F6"</code></p>
+                    <span class="term-warning-rec">Use CSS variables from Open Design.</span>
+                  </div>
+                </div>
+                <div class="term-warning-entry">
+                  <span class="term-badge-warning">Reliability</span>
+                  <div class="term-warning-details">
+                    <span class="term-warning-file">src/utils/db.ts:42</span>
+                    <p class="term-warning-desc">Synchronous call: <code>fs.readFileSync</code></p>
+                    <span class="term-warning-rec">Use asynchronous fs methods.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="term-footer-block">
+              <span class="term-success-text">✔ Audit finished. No codebase modifications were performed.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Comparison Section (Addressing the Vibe Coding Pain Point) -->
+    <section id="vibe-problem" class="comparison-section">
+      <h2 class="section-title">The vibe-coding inflection point</h2>
+      <p class="section-subtitle">
+        Vibe coding accelerates prototype generation, but AI agents often bypass security reviews, compromise performance, and overlook interface consistency. Prodtail acts as the missing check layer.
+      </p>
+      
+      <div class="comparison-grid">
+        <!-- The Problem -->
+        <article class="comparison-card problem-card">
+          <h3>The Vibe Coding Problem</h3>
+          <ul class="comparison-list problem-list">
+            <li><strong>Bloated Dependencies:</strong> Agents install redundant third-party libraries for helper routines that native platform features already cover.</li>
+            <li><strong>Security Leaks:</strong> Secrets, API credentials, and environment overrides are committed to Git or leaked in client-side bundles.</li>
+            <li><strong>Brittle Aesthetics:</strong> Unconstrained font-sizes, inline styled components, and custom colors cause visual drift.</li>
+            <li><strong>Destructive Refactors:</strong> Cleanup instructions trigger accidental pruning of dynamically referenced index files.</li>
+          </ul>
+        </article>
+        
+        <!-- The Solution -->
+        <article class="comparison-card solution-card">
+          <h3>The Prodtail Solution</h3>
+          <ul class="comparison-list solution-list">
+            <li><strong>Minimalism Constraints:</strong> Directs agents to prioritize standard library solutions and minimize new packages.</li>
+            <li><strong>Production Hardening:</strong> Intercepts dynamic credential patterns and separates sensitive variables.</li>
+            <li><strong>Unified Visuals:</strong> Enforces defined CSS design tokens and blocks ad-hoc styling hacks.</li>
+            <li><strong>Safe Deletion Approvals:</strong> Scans target dependency trees and prompts you to validate file deletions.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features-section">
+      <h2 class="section-title">Core capabilities</h2>
+      <div class="features-grid">
+        
+        <!-- Rule Injection -->
+        <div class="card glass-panel">
+          <div class="card-icon-container">
+            <svg style="width: 20px; height: 20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+          </div>
+          <h3 class="card-title">Multi-agent rule injection</h3>
+          <p class="card-desc">Populates agent-specific instruction rules to Cursor, Claude Code, Cline, Roo, Windsurf, and Antigravity. Automatically ignores rule files in <code>.gitignore</code> so they never clutter GitHub.</p>
+        </div>
+
+        <!-- Static Scanner -->
+        <div class="card glass-panel">
+          <div class="card-icon-container">
+            <svg style="width: 20px; height: 20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          </div>
+          <h3 class="card-title">Static analysis & audit</h3>
+          <p class="card-desc">Scans for nested looping complexity, synchronous filesystem blockages, unoptimized assets, duplicate file hashes, and inline design adjustments.</p>
+        </div>
+
+        <!-- Risk Catalog -->
+        <div class="card glass-panel">
+          <div class="card-icon-container">
+            <svg style="width: 20px; height: 20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          </div>
+          <h3 class="card-title">Pruning safety system</h3>
+          <p class="card-desc">Tracks ESM and CommonJS import references. Automatically flags candidate files as Safe, Uncertain, or High Risk, requiring developer approval before removal.</p>
+        </div>
+
+        <!-- AI Formatting Polish -->
+        <div class="card glass-panel">
+          <div class="card-icon-container">
+            <svg style="width: 20px; height: 20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+          </div>
+          <h3 class="card-title">AI styling artifact polish</h3>
+          <p class="card-desc">Strip structural dividers (<code>---</code>) and decorative EM dashes (<code> — </code>) injected by AI coding assistants, making your project's copy feel clean and human-authored.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Interactive Simulation of Deletion risk -->
+    <section id="simulation" class="sim-section">
+      <h2 class="section-title">Reference risk classification</h2>
+      <div class="glass-panel" style="padding: 24px;">
+        <p class="card-desc" style="margin-bottom: 16px;">
+          How the <code>prodtail approve</code> command classifies deletion candidates before asking for confirmation:
+        </p>
+        <div style="overflow-x: auto;">
+          <table class="sim-table">
+            <thead>
+              <tr>
+                <th>File Path</th>
+                <th>Risk Badge</th>
+                <th>Assessment Reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>src/utils/helpers.ts</code></td>
+                <td><span class="badge badge-safe">SAFE TO DELETE</span></td>
+                <td>0 active imports or reference occurrences in your repository.</td>
+              </tr>
+              <tr>
+                <td><code>tailwind.config.js</code></td>
+                <td><span class="badge badge-warn">UNCERTAIN</span></td>
+                <td>Configuration asset with 0 references, but essential to the build pipeline.</td>
+              </tr>
+              <tr>
+                <td><code>src/routes/api.ts</code></td>
+                <td><span class="badge badge-danger">HIGH RISK</span></td>
+                <td>Actively referenced and imported in <code>src/index.ts</code>. Deletion blocked.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lineage & Inspirations -->
+    <section id="lineage" class="lineage-section">
+      <div class="lineage-header">
+        <span class="eyebrow">Design Lineage</span>
+        <h2 class="section-title">Inspirations & core principles</h2>
+        <p class="section-subtitle">
+          Prodtail combines minimalist developer rules, structural design guidelines, and production hardening constraints:
+        </p>
+      </div>
+      
+      <div class="lineage-container">
+        <!-- Ponytail -->
+        <div class="lineage-column">
+          <div class="lineage-tag">01 / Minimalism</div>
+          <div class="lineage-icon-wrapper">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="3" x2="10" y2="21"></line><line x1="16" y1="3" x2="16" y2="21"></line></svg>
+          </div>
+          <h4>Inspired by Ponytail</h4>
+          <p>Adopted strict minimalism parameters: prefer boring over clever, utilize standard library solutions, and choose native platform features over custom abstractions.</p>
+        </div>
+
+        <!-- Open Design -->
+        <div class="lineage-column">
+          <div class="lineage-tag">02 / Aesthetics</div>
+          <div class="lineage-icon-wrapper">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+          </div>
+          <h4>Rooted in Open Design</h4>
+          <p>Adheres to structural typography scales, consistent grid spacings, HSL color tokens, and unified layout patterns over ad-hoc modifications.</p>
+        </div>
+
+        <!-- Hardening -->
+        <div class="lineage-column">
+          <div class="lineage-tag">03 / Hardening</div>
+          <div class="lineage-icon-wrapper">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          </div>
+          <h4>Fitted for Production</h4>
+          <p>Prioritizes performance (Time to Interactive, event loop checks), metadata SEO tags, input sanitization, and secure headers.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer style="margin-top: 100px;">
+    <div class="container footer-wrapper">
+      <span>prodtail CLI tool</span>
+      <div class="footer-links">
+        <a href="https://github.com/TheWadeh/prodtail" target="_blank">GitHub Repository</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const copyBtn = document.getElementById('copyBtn');
+    const copyIcon = document.getElementById('copyIcon');
+    const checkIcon = document.getElementById('checkIcon');
+    
+    copyBtn.addEventListener('click', () => {
+      const command = 'git clone https://github.com/TheWadeh/prodtail.git && cd prodtail && npm link';
+      navigator.clipboard.writeText(command).then(() => {
+        copyIcon.style.display = 'none';
+        checkIcon.style.display = 'block';
+        setTimeout(() => {
+          copyIcon.style.display = 'block';
+          checkIcon.style.display = 'none';
+        }, 2000);
+      });
+    });
+  </script>
+</body>
+</html>
